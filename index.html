@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ulam Segara - Kasir & Pembukuan (Fixed)</title>
+    <style>
+        @media print {
+            body {
+                width: 80mm;
+                /* lebar kertas thermal */
+                margin: 0;
+                font-size: 12px;
+            }
+
+            .nota {
+                width: 100%;
+                font-family: 'Courier New', monospace;
+            }
+
+            .nota h2,
+            .nota p,
+            .nota table {
+                font-size: 12px;
+            }
+
+            .nota table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .nota table td {
+                padding: 2px 0;
+            }
+
+            .no-print {
+                display: none;
+                /* sembunyikan tombol saat print */
+            }
+        }
+
+        body {
+            background: white !important;
+            color: black !important;
+            font-size: 12px;
+        }
+
+        .no-print {
+            display: none !important;
+            /* sembunyikan tombol dan navigasi */
+        }
+
+        .nota {
+            width: 100%;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td,
+        th {
+            font-size: 11px;
+            padding: 2px 0;
+        }
+
+        h2,
+        h3 {
+            text-align: center;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        :root {
+            --sky: #6ec1ff;
+            --dark: #0b2545;
+            --muted: #6b7280;
+            --card: #ffffff;
+            --glass: rgba(255, 255, 255, 0.8);
+            --bg-light: linear-gradient(180deg, #eaf6ff 0%, #ffffff 100%);
+            --bg-dark: linear-gradient(180deg, #04202b 0%, #072634 100%);
+            --text-dark: #06243a;
+            --text-light: #e8f6ff;
+            --input-light: #fbfdff;
+            --input-dark: rgba(255, 255, 255, 0.03);
+            --border-light: #e6eef9;
+            --border-dark: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text-dark);
+            background: var(--bg-light);
+            transition: all .25s
+        }
+
+        body.dark {
+            color: var(--text-light);
+            background: var(--bg-dark)
+        }
+
+        header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 20px;
+            color: var(--text-dark)
+        }
+
+        body.dark .brand {
+            color: var(--text-light)
+        }
+
+        .subtitle {
+            font-size: 12px;
+            opacity: 0.95
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 16px auto;
+            padding: 18px
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(9, 30, 63, 0.06);
+            padding: 12px;
+            margin-bottom: 16px
+        }
+
+        body.dark .card {
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: none
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 2px solid transparent;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: inherit
+        }
+
+        .tab-btn.active {
+            background: transparent;
+            border-color: rgba(11, 37, 69, 0.08);
+            box-shadow: inset 0 0 0 3px rgba(110, 193, 255, 0.12)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 14px
+        }
+
+        .menu-list {
+            max-height: 540px;
+            overflow: auto;
+            padding-right: 6px
+        }
+
+        .group {
+            margin-bottom: 10px
+        }
+
+        .group h3 {
+            margin: 8px 0;
+            font-size: 16px
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #fff, #fbfdff);
+            margin-bottom: 6px;
+            border: 1px solid var(--border-light)
+        }
+
+        body.dark .item-row {
+            background: transparent;
+            border: 1px solid var(--border-dark)
+        }
+
+        .item-left {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent
+        }
+
+        .btn.add {
+            background: var(--sky);
+            color: #fff
+        }
+
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid rgba(0, 0, 0, 0.06)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light)
+        }
+
+        body.dark th,
+        body.dark td {
+            border-bottom: 1px solid var(--border-dark)
+        }
+
+        .cart {
+            max-height: 320px;
+            overflow: auto
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 8px
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        input[type="date"],
+        input[type="month"] {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: var(--input-light);
+            color: inherit
+        }
+
+        body.dark input[type="text"],
+        body.dark input[type="number"],
+        body.dark select,
+        body.dark input[type="date"],
+        body.dark input[type="month"] {
+            background: var(--input-dark);
+            border: 1px solid var(--border-dark);
+            color: var(--text-light)
+        }
+
+        .summary {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        footer {
+            margin: 30px 0;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        .top-right {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .subcat {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap
+        }
+
+        .subcat button {
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(11, 37, 69, 0.06);
+            cursor: pointer;
+            background: transparent;
+            color: inherit
+        }
+
+        .subcat button.active {
+            background: rgba(110, 193, 255, 0.12)
+        }
+
+        .draft-list {
+            max-height: 200px;
+            overflow: auto
+        }
+
+        .notice {
+            color: #0b2545;
+            background: linear-gradient(180deg, #eaf6ff, #fff);
+            padding: 8px;
+            border-radius: 8px
+        }
+
+        body.dark .notice {
+            background: transparent;
+            color: var(--text-light)
+        }
+
+        @media(max-width:980px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-list {
+                max-height: 300px
+            }
+        }
+    </style>
+</head>
+
+<body id="body">
+
+    <header>
+        <div>
+            <div class="brand">Ulam Segara</div>
+            <div class="subtitle small">Nota, Kasir & Pembukuan</div>
+        </div>
+        <div class="top-right">
+            <div class="muted small" id="themeLabel">Mode: Terang</div>
+            <button id="themeToggle" class="btn">Toggle Tema</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;gap:8px;align-items:center">
+                <button class="tab-btn active" id="tabKasir">Kasir</button>
+                <button class="tab-btn" id="tabPemasukan">Pemasukan</button>
+                <button class="tab-btn" id="tabPengeluaran">Pengeluaran</button>
+                <button class="tab-btn" id="tabRekap">Rekap</button>
+            </div>
+            <div class="muted small">Data tersimpan di localStorage • Tema: biru langit / biru tua</div>
+        </div>
+
+        <!-- KASIR -->
+        <div id="kasirView" class="card">
+            <div class="grid">
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                        <div>
+                            <strong>Pilih Kategori Menu</strong>
+                            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap" id="menuCategoryBtns"></div>
+                        </div>
+                        <div class="muted small">Filter subkategori dan tambahkan item ke nota</div>
+                    </div>
+
+                    <div class="subcat" id="subcatBtns" style="margin-top:10px"></div>
+
+                    <div id="menuList" class="menu-list" style="margin-top:8px"></div>
+                </div>
+
+                <div>
+                    <h3>Nota (Draft)</h3>
+                    <div class="card" style="padding:10px">
+                        <div class="form-row">
+                            <input id="customerName" placeholder="Nama Pelanggan" />
+                            <input id="tableNo" placeholder="No Meja" />
+                            <input id="pelayan" placeholder="Nama Pelayan" />
+                        </div>
+
+                        <div style="margin-top:8px" class="form-row">
+                            <label class="small">Pembayaran:
+                                <select id="paymentMethod">
+                                    <option>Cash</option>
+                                    <option>Debit</option>
+                                </select>
+                            </label>
+                            <label class="small">Tax (%):
+                                <input id="taxPct" type="number" value="0" min="0" max="100" />
+                            </label>
+                        </div>
+
+                        <div class="cart" style="margin-top:8px">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th style="width:80px">Qty/Kg</th>
+                                        <th style="width:110px">Harga</th>
+                                        <th style="width:120px">Total</th>
+                                        <th style="width:40px"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cartBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="summary">
+                            <div class="summary-row">
+                                <div class="small">Subtotal</div>
+                                <div id="subtotal">Rp 0</div>
+                            </div>
+                            <div class="summary-row">
+                                <div class="small">Tax</div>
+                                <div id="taxAmount">Rp 0</div>
+                            </div>
+                            <div class="summary-row"><strong>Total</strong><strong id="grandTotal">Rp 0</strong></div>
+                        </div>
+
+                        <div class="actions">
+                            <button class="btn add" id="saveDraftBtn">Simpan Sebagai Draft</button>
+                            <button class="btn add" id="saveNotaBtn">Simpan (Final → Pemasukan)</button>
+                            <button class="btn" id="downloadNotaBtn">Download Nota / Cetak</button>
+                            <button class="btn ghost" id="clearNotaBtn">Clear Nota</button>
+                        </div>
+
+                        <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+                            <label class="small">Tanggal Nota: <input type="date" id="notaDate" /></label>
+                        </div>
+
+                        <div style="margin-top:8px">
+                            <strong>Draft (tanggal dipilih)</strong>
+                            <div class="draft-list card" id="draftList" style="padding:8px"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PEMASUKAN -->
+        <div id="pemasukanView" class="card" style="display:none">
+            <h3>Pemasukan (Draft / Final)</h3>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+                <label> Pilih Tanggal: <input type="date" id="incomeDate" /></label>
+                <button class="btn" id="refreshIncome">Tampilkan</button>
+                <button class="btn" id="showIncomeMonthBtn">Tampilkan Pemasukan Bulanan</button>
+            </div>
+            <div id="incomeList" class="card"></div>
+        </div>
+
+        <!-- PENGELUARAN -->
+        <div id="pengeluaranView" class="card" style="display:none">
+            <h3>Pengeluaran</h3>
+            <div class="form-row" style="margin-bottom:10px">
+                <input id="expenseName" placeholder="Nama Pengeluaran (mis: Bahan)" />
+                <input id="expenseNominal" type="number" placeholder="Nominal (Rp)" />
+                <input id="expenseDate" type="date" />
+                <button class="btn add" id="saveExpenseBtn">Tambah Pengeluaran</button>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+                <label>Pilih Bulan: <input type="month" id="expenseMonth" /></label>
+                <button class="btn" id="refreshExpense">Tampilkan Bulan</button>
+                <button class="btn" id="showExpenseDayBtn">Tampilkan Pengeluaran Harian</button>
+            </div>
+
+            <div id="expenseList" class="card"></div>
+        </div>
+
+        <!-- REKAP -->
+        <div id="rekapView" class="card" style="display:none">
+            <h3>Rekap Harian & Bulanan</h3>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+                <label>Rekap Hari: <input type="date" id="rekapDate" /></label>
+                <button class="btn" id="showDaily">Tampilkan Harian</button>
+
+                <label>Rekap Bulan: <input type="month" id="rekapMonth" /></label>
+                <button class="btn" id="showMonthly">Tampilkan Bulanan</button>
+            </div>
+
+            <div id="rekapOutput"></div>
+        </div>
+
+        <footer>
+            &copy; Ulam Segara — Simple POS & Pembukuan (Local)
+        </footer>
+    </div>
+
+    <script>
+        /* =================== MENU DATA =================== */
+        const seafood = [
+            {
+                group: "Cumi", items: [
+                    { name: "Cumi Asam Manis", price: 85000, berat: true },
+                    { name: "Cumi Bakar", price: 85000, berat: true },
+                    { name: "Cumi Tepung", price: 85000, berat: true },
+                    { name: "Cumi Saus Padang", price: 85000, berat: true },
+                    { name: "Cumi Pedas Manis", price: 85000, berat: true },
+                    { name: "Cumi Sune Cekuh", price: 85000, berat: true }
+                ]
+            },
+            {
+                group: "Udang", items: [
+                    { name: "Udang Pedas Manis", price: 125000, berat: true },
+                    { name: "Udang Asam Manis", price: 125000, berat: true },
+                    { name: "Udang Garlic Butter", price: 125000, berat: true },
+                    { name: "Udang Saus Padang", price: 125000, berat: true },
+                    { name: "Udang Bakar", price: 125000, berat: true },
+                    { name: "Udang Tepung", price: 125000, berat: true }
+                ]
+            },
+            {
+                group: "Kepiting", items: [
+                    { name: "Kepiting Saus Padang", price: 85000, berat: true },
+                    { name: "Kepiting Asam Manis", price: 85000, berat: true },
+                    { name: "Soup Kepiting", price: 85000, berat: true }
+                ]
+            },
+            {
+                group: "Kerang", items: [
+                    { name: "Kerang Bakar", price: 50000, berat: true },
+                    { name: "Kerang Saus Padang", price: 70000, berat: true },
+                    { name: "Kerang Asam Manis", price: 70000, berat: true }
+                ]
+            },
+            {
+                group: "Ikan", items: [
+                    { name: "Ikan", price: 80000, berat: true },
+                    { name: "Sate Ikan", price: 40000, berat: false }
+                ]
+            },
+            {
+                group: "Mixed Seafood", items: [
+                    { name: "Mixed Seafood Small", price: 100000, berat: false },
+                    { name: "Mixed Seafood Large", price: 150000, berat: false }
+                ]
+            }
+        ];
+
+        const chicken = [
+            {
+                group: "Ayam", items: [
+                    { name: "Ayam Goreng", price: 35000, berat: false },
+                    { name: "Ayam Pedas Manis", price: 40000, berat: false },
+                    { name: "Ayam Bakar", price: 35000, berat: false },
+                    { name: "Sate Ayam", price: 35000, berat: false }
+                ]
+            },
+            {
+                group: "Nasi/Mie", items: [
+                    { name: "Nasi Goreng Ayam", price: 35000, berat: false },
+                    { name: "Nasi Goreng Seafood", price: 40000, berat: false },
+                    { name: "Mie Goreng Ayam", price: 35000, berat: false },
+                    { name: "Mie Goreng Seafood", price: 40000, berat: false }
+                ]
+            },
+            {
+                group: "Sayuran & Side Dish", items: [
+                    { name: "Pelecing", price: 20000, berat: false },
+                    { name: "Capcay", price: 35000, berat: false },
+                    { name: "Cah Kangkung", price: 20000, berat: false },
+                    { name: "Pisang Goreng", price: 25000, berat: false },
+                    { name: "Kentang Goreng", price: 25000, berat: false }
+                ]
+            }
+        ];
+
+        const minuman = [
+            {
+                group: "Kelapa & Jeruk", items: [
+                    { name: "Kelapa Batok", price: 25000, berat: false },
+                    { name: "Kelapa Gelas", price: 10000, berat: false },
+                    { name: "Kelapa Jeruk", price: 15000, berat: false },
+                    { name: "Jeruk Hangat", price: 10000, berat: false },
+                    { name: "Es Jeruk", price: 10000, berat: false }
+                ]
+            },
+            {
+                group: "Juice & Buah", items: [
+                    { name: "Es Buah", price: 18000, berat: false },
+                    { name: "Orange Juice", price: 15000, berat: false },
+                    { name: "Pineapple Juice", price: 15000, berat: false },
+                    { name: "Banana Juice", price: 15000, berat: false },
+                    { name: "Lemon Juice", price: 15000, berat: false },
+                    { name: "Mixed Juice", price: 15000, berat: false },
+                    { name: "Watermelon Juice", price: 15000, berat: false }
+                ]
+            },
+            {
+                group: "Teh & Lemon", items: [
+                    { name: "Teh Hangat", price: 5000, berat: false },
+                    { name: "Es Teh", price: 5000, berat: false },
+                    { name: "Lemon Hangat", price: 10000, berat: false },
+                    { name: "Es Lemon", price: 10000, berat: false },
+                    { name: "Lemon Tea", price: 10000, berat: false }
+                ]
+            },
+            {
+                group: "Soda & Lainnya", items: [
+                    { name: "Lemon Squash", price: 15000, berat: false },
+                    { name: "Orange Squash", price: 15000, berat: false },
+                    { name: "Happy Soda", price: 15000, berat: false },
+                    { name: "Fanta", price: 10000, berat: false },
+                    { name: "Sprite", price: 10000, berat: false },
+                    { name: "S. Aqua", price: 6000, berat: false },
+                    { name: "L. Aqua", price: 15000, berat: false },
+                    { name: "Coffee", price: 5000, berat: false },
+                    { name: "Cola", price: 10000, berat: false },
+                    { name: "Teh Botol", price: 5000, berat: false },
+                    { name: "Beer", price: 65000, berat: false }
+                ]
+            }
+        ];
+
+        const menu100 = {
+            seafood: [
+                {
+                    group: "Cumi", items: [
+                        { name: "Cumi Asam Manis", price: 125000, berat: true },
+                        { name: "Cumi Bakar", price: 125000, berat: true },
+                        { name: "Cumi Tepung", price: 125000, berat: true },
+                        { name: "Cumi Saus Padang", price: 125000, berat: true },
+                        { name: "Cumi Pedas Manis", price: 125000, berat: true },
+                        { name: "Cumi Sune Cekuh", price: 125000, berat: true }
+                    ]
+                },
+                {
+                    group: "Udang", items: [
+                        { name: "Udang Pedas Manis", price: 150000, berat: true },
+                        { name: "Udang Asam Manis", price: 150000, berat: true },
+                        { name: "Udang Garlic Butter", price: 150000, berat: true },
+                        { name: "Udang Saus Padang", price: 150000, berat: true },
+                        { name: "Udang Bakar", price: 150000, berat: true },
+                        { name: "Udang Tepung", price: 150000, berat: true }
+                    ]
+                },
+                {
+                    group: "Kepiting", items: [
+                        { name: "Kepiting Saus Padang", price: 100000, berat: true },
+                        { name: "Kepiting Asam Manis", price: 100000, berat: true },
+                        { name: "Soup Kepiting", price: 100000, berat: true }
+                    ]
+                },
+                {
+                    group: "Kerang", items: [
+                        { name: "Kerang Bakar", price: 70000, berat: true },
+                        { name: "Kerang Saus Padang", price: 85000, berat: true },
+                        { name: "Kerang Asam Manis", price: 85000, berat: true }
+                    ]
+                },
+                {
+                    group: "Ikan", items: [
+                        { name: "Ikan", price: 100000, berat: true },
+                        { name: "Sate Ikan", price: 50000, berat: false }
+                    ]
+                },
+                {
+                    group: "Mixed Seafood", items: [
+                        { name: "Mixed Seafood Small", price: 125000, berat: false },
+                        { name: "Mixed Seafood Large", price: 175000, berat: false }
+                    ]
+                }
+            ],
+            chicken: [
+                {
+                    group: "Ayam", items: [
+                        { name: "Ayam Goreng", price: 40000, berat: false },
+                        { name: "Ayam Bakar", price: 40000, berat: false },
+                        { name: "Ayam Pedas Manis", price: 50000, berat: false },
+                        { name: "Sate Ayam", price: 40000, berat: false }
+                    ]
+                },
+                {
+                    group: "Nasi/Mie", items: [
+                        { name: "Nasi Goreng Ayam", price: 40000, berat: false },
+                        { name: "Nasi Goreng Seafood", price: 50000, berat: false },
+                        { name: "Mie Goreng Ayam", price: 40000, berat: false },
+                        { name: "Mie Goreng Seafood", price: 50000, berat: false }
+                    ]
+                },
+                {
+                    group: "Sayuran & Side Dish", items: [
+                        { name: "Pelecing", price: 30000, berat: false },
+                        { name: "Capcay", price: 45000, berat: false },
+                        { name: "Cah Kangkung", price: 30000, berat: false },
+                        { name: "Pisang Goreng", price: 35000, berat: false },
+                        { name: "Kentang Goreng", price: 35000, berat: false }
+                    ]
+                }
+            ],
+            minuman: [
+                {
+                    group: "Juice&Buah", items: [
+                        { name: "Orange Juice", price: 25000, berat: false },
+                        { name: "Lemon Juice", price: 25000, berat: false },
+                        { name: "Pineapple Juice", price: 25000, berat: false },
+                        { name: "Banana Juice", price: 25000, berat: false },
+                        { name: "Mixed Juice", price: 25000, berat: false },
+                        { name: "Watermelon Juice", price: 25000, berat: false },
+                        { name: "Es Buah", price: 20000, berat: false }
+                    ]
+                },
+                {
+                    group: "Kelapa & Jeruk", items: [
+                        { name: "Kelapa Batok", price: 30000, berat: false },
+                        { name: "Kelapa Gelas", price: 15000, berat: false },
+                        { name: "Kelapa Jeruk", price: 20000, berat: false },
+                        { name: "Jeruk Hangat", price: 15000, berat: false },
+                        { name: "Es Jeruk", price: 15000, berat: false }
+                    ]
+                },
+                {
+                    group: "Teh & Lemon", items: [
+                        { name: "Teh Hangat", price: 5000, berat: false },
+                        { name: "Es Teh", price: 5000, berat: false },
+                        { name: "Lemon Hangat", price: 15000, berat: false },
+                        { name: "Es Lemon", price: 150000, berat: false },
+                        { name: "Lemon Tea", price: 15000, berat: false }
+                    ]
+                },
+                {
+                    group: "Soda & Lainnya", items: [
+                        { name: "Lemon Squash", price: 15000, berat: false },
+                        { name: "Orange Squash", price: 15000, berat: false },
+                        { name: "Happy Soda", price: 20000, berat: false },
+                        { name: "Fanta", price: 15000, berat: false },
+                        { name: "Sprite", price: 15000, berat: false },
+                        { name: "S. Aqua", price: 10000, berat: false },
+                        { name: "L. Aqua", price: 20000, berat: false },
+                        { name: "Coffee", price: 10000, berat: false },
+                        { name: "Beer", price: 65000, berat: false }
+                    ]
+                }
+            ]
+        };
+
+        const menuBule = [
+            {
+                group: "Menu Bule", items: [
+                    { name: "Seafood", price: 200000, berat: false },
+                    { name: "Chicken", price: 200000, berat: false }
+                ]
+            }
+        ];
+
+        const chinaSeafood = [
+            { name: "Cumi Pedas Manis", price: 150000, berat: true },
+            { name: "Cumi Tepung", price: 150000, berat: true },
+            { name: "Cumi Saus Padang", price: 150000, berat: true },
+            { name: "Cumi Bakar", price: 150000, berat: true },
+            { name: "Udang Pedas Manis", price: 200000, berat: true },
+            { name: "Udang Mentega", price: 200000, berat: true },
+            { name: "Udang Saus Padang", price: 200000, berat: true },
+            { name: "Udang Bakar", price: 200000, berat: true },
+            { name: "Udang Tepung", price: 200000, berat: true },
+            { name: "Ikan Bakar", price: 175000, berat: true },
+            { name: "Soup Ikan Laut", price: 150000, berat: true },
+            { name: "Kerang Bakar", price: 100000, berat: true },
+            { name: "Kerang Saus Padang", price: 100000, berat: true },
+            { name: "Kepiting Saus Padang", price: 200000, berat: true },
+            { name: "Soup Kepiting", price: 200000, berat: true },
+            { name: "Mix Seafood Saus Padang", price: 250000, berat: true }
+        ];
+        const chinaChicken = [
+            { name: "Ayam Goreng", price: 150000, berat: false },
+            { name: "Ayam Bakar", price: 150000, berat: false },
+            { name: "Sate Ayam/Ikan", price: 100000, berat: false }
+        ];
+        const chinaMinuman = [
+            { name: "Watermelon Juice", price: 30000, berat: false },
+            { name: "Orange Juice", price: 30000, berat: false },
+            { name: "Lemon Juice", price: 30000, berat: false },
+            { name: "Pineapple Juice", price: 30000, berat: false },
+            { name: "Banana Juice", price: 30000, berat: false },
+            { name: "Mix Juice", price: 30000, berat: false },
+            { name: "Es Buah", price: 25000, berat: false },
+            { name: "Kelapa Batok", price: 35000, berat: false },
+            { name: "Kelapa Gelas", price: 15000, berat: false },
+            { name: "Kelapa Jeruk", price: 20000, berat: false },
+            { name: "Jeruk Hangat", price: 20000, berat: false },
+            { name: "Es Jeruk", price: 15000, berat: false },
+            { name: "Lemon Hangat", price: 15000, berat: false },
+            { name: "Es Lemon", price: 15000, berat: false },
+            { name: "Es Teh", price: 10000, berat: false },
+            { name: "Teh Hangat", price: 10000, berat: false },
+            { name: "Lemon Tea", price: 20000, berat: false },
+            { name: "Happy Soda", price: 20000, berat: false },
+            { name: "Lemon Squash", price: 25000, berat: false },
+            { name: "Orange Squash", price: 25000, berat: false },
+            { name: "Cola", price: 15000, berat: false },
+            { name: "Sprite", price: 15000, berat: false },
+            { name: "Fanta", price: 15000, berat: false },
+            { name: "S. Aqua", price: 10000, berat: false },
+            { name: "L. Aqua", price: 20000, berat: false },
+            { name: "Coffee", price: 10000, berat: false },
+            { name: "Beer", price: 75000, berat: false },
+            { name: "Wine", price: 400000, berat: false }
+        ];
+
+        const menu80 = { seafood, chicken, minuman };
+        const menuChina = { seafood: chinaSeafood, chicken: chinaChicken, minuman: chinaMinuman };
+
+        /* =================== UTIL =================== */
+        function formatRp(v) {
+            if (!isFinite(v)) return 'Rp 0';
+            return 'Rp ' + Number(Math.round(v)).toLocaleString('id-ID');
+        }
+        function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+        /* =================== STATE =================== */
+        let currentMenu = 'menu80'; // menu80, menu100, menuBule, menuChina
+        let subFilter = 'all'; // seafood / chicken / minuman / all
+        let menuMap = { menu80, menu100, menuBule, menuChina }; // ensure menuBule present
+        let cart = []; // {id,name,price,berat,qty,isKg}
+        let nextNotaNumber = Number(localStorage.getItem('nextNota') || 1);
+
+        /* =================== ELEMENTS =================== */
+        const menuCategoryBtns = document.getElementById('menuCategoryBtns');
+        const subcatBtns = document.getElementById('subcatBtns');
+        const menuList = document.getElementById('menuList');
+        const cartBody = document.getElementById('cartBody');
+        const notaDateInput = document.getElementById('notaDate');
+        const draftListEl = document.getElementById('draftList');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+
+        /* init UI values */
+        notaDateInput.value = todayISO();
+        document.getElementById('incomeDate').value = todayISO();
+        document.getElementById('expenseDate').value = todayISO();
+        document.getElementById('rekapDate').value = todayISO();
+
+        /* THEME toggle init */
+        (function initTheme() {
+            const saved = localStorage.getItem('ulam_theme') || 'light';
+            if (saved === 'dark') document.body.classList.add('dark');
+            themeLabel.textContent = saved === 'dark' ? 'Mode: Gelap' : 'Mode: Terang';
+        })();
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            const mode = document.body.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('ulam_theme', mode);
+            themeLabel.textContent = mode === 'dark' ? 'Mode: Gelap' : 'Mode: Terang';
+        });
+
+        /* menu category buttons */
+        ['menu80', 'menu100', 'menuBule', 'menuChina'].forEach(m => {
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn';
+            btn.textContent = m === 'menu80' ? 'Menu 80' : m === 'menu100' ? 'Menu 100' : m === 'menuBule' ? 'Menu Bule' : 'Menu China';
+            btn.addEventListener('click', () => { currentMenu = m; Array.from(menuCategoryBtns.children).forEach(b => b.classList.remove('active')); btn.classList.add('active'); subFilter = 'all'; renderSubcats(); renderMenuList(); });
+            if (m === 'menu80') btn.classList.add('active');
+            menuCategoryBtns.appendChild(btn);
+        });
+
+        /* render subcategory buttons */
+        function renderSubcats() {
+            subcatBtns.innerHTML = '';
+            const hasCats = (currentMenu === 'menu80' || currentMenu === 'menu100' || currentMenu === 'menuChina');
+            if (!hasCats) return;
+            ['all', 'seafood', 'chicken', 'minuman'].forEach(sc => {
+                const b = document.createElement('button'); b.textContent = sc === 'all' ? 'Semua' : (sc === 'seafood' ? 'Seafood' : sc === 'chicken' ? 'Ayam' : 'Minuman');
+                b.addEventListener('click', () => { subFilter = sc; Array.from(subcatBtns.children).forEach(x => x.classList.remove('active')); b.classList.add('active'); renderMenuList(); });
+                if (sc === 'all') b.classList.add('active');
+                subcatBtns.appendChild(b);
+            });
+        }
+
+        /* render menu list */
+        function renderMenuList() {
+            menuList.innerHTML = '';
+            const data = menuMap[currentMenu] || menu80;
+
+            if (currentMenu === 'menu100') {
+                ['seafood', 'chicken', 'minuman'].forEach(cat => {
+                    if (subFilter !== 'all' && subFilter !== cat) return;
+                    if (data[cat]) {
+                        const header = document.createElement('h2'); header.textContent = cat.toUpperCase(); header.style.marginTop = '8px';
+                        menuList.appendChild(header);
+                        data[cat].forEach(group => {
+                            const gdiv = document.createElement('div'); gdiv.className = 'group';
+                            const h3 = document.createElement('h3'); h3.textContent = group.group || '';
+                            gdiv.appendChild(h3);
+                            (group.items || []).forEach(it => {
+                                gdiv.appendChild(renderItemRow(it));
+                            });
+                            menuList.appendChild(gdiv);
+                        });
+                    }
+                });
+            } else if (currentMenu === 'menuBule') {
+                // menuBule is array of group objects
+                const arr = menuBule || [];
+                if (subFilter !== 'all' && subFilter !== 'menuBule') { /* nothing */ }
+                arr.forEach(group => {
+                    const gdiv = document.createElement('div'); gdiv.className = 'group';
+                    const h3 = document.createElement('h3'); h3.textContent = group.group || '';
+                    gdiv.appendChild(h3);
+                    (group.items || []).forEach(it => gdiv.appendChild(renderItemRow(it)));
+                    menuList.appendChild(gdiv);
+                });
+            } else if (currentMenu === 'menuChina') {
+                const map = { seafood: menuChina.seafood, chicken: menuChina.chicken, minuman: menuChina.minuman };
+                ['seafood', 'chicken', 'minuman'].forEach(cat => {
+                    if (subFilter !== 'all' && subFilter !== cat) return;
+                    const title = document.createElement('h3'); title.textContent = cat.toUpperCase();
+                    menuList.appendChild(title);
+                    const gdiv = document.createElement('div'); gdiv.className = 'group';
+                    (map[cat] || []).forEach(it => gdiv.appendChild(renderItemRow(it)));
+                    menuList.appendChild(gdiv);
+                });
+            } else {
+                // menu80
+                ['seafood', 'chicken', 'minuman'].forEach(cat => {
+                    if (subFilter !== 'all' && subFilter !== cat) return;
+                    if (menu80[cat]) {
+                        const head = document.createElement('h2'); head.textContent = cat.toUpperCase(); head.style.marginTop = '8px';
+                        menuList.appendChild(head);
+                        menu80[cat].forEach(group => {
+                            const gdiv = document.createElement('div'); gdiv.className = 'group';
+                            const h3 = document.createElement('h3'); h3.textContent = group.group || '';
+                            gdiv.appendChild(h3);
+                            (group.items || []).forEach(it => {
+                                gdiv.appendChild(renderItemRow(it));
+                            });
+                            menuList.appendChild(gdiv);
+                        });
+                    }
+                });
+            }
+        }
+
+        function renderItemRow(item) {
+            const row = document.createElement('div'); row.className = 'item-row';
+            const left = document.createElement('div'); left.className = 'item-left';
+            left.innerHTML = `<div style="font-weight:600">${item.name}</div><div class="small">${formatRp(item.price)}</div>`;
+            row.appendChild(left);
+            const right = document.createElement('div');
+            const btn = document.createElement('button'); btn.className = 'btn add'; btn.textContent = '+';
+            btn.addEventListener('click', () => addToCart(item));
+            right.appendChild(btn);
+            row.appendChild(right);
+            return row;
+        }
+
+        /* CART (Nota) */
+        function addToCart(item) {
+            const id = btoa(item.name + '|' + item.price + '|' + Date.now()).slice(0, 12);
+            const cartItem = { id, name: item.name, price: item.price, berat: !!item.berat, qty: item.berat ? 1.0 : 1, isKg: !!item.berat };
+            cart.push(cartItem);
+            renderCart();
+        }
+
+        function renderCart() {
+            cartBody.innerHTML = '';
+            cart.forEach((ci, idx) => {
+                const tr = document.createElement('tr');
+                const tdName = document.createElement('td'); tdName.textContent = ci.name;
+                const tdQty = document.createElement('td');
+                const qtyInput = document.createElement('input'); qtyInput.type = 'number'; qtyInput.step = ci.isKg ? '0.01' : '1'; qtyInput.min = '0'; qtyInput.value = ci.qty; qtyInput.style.width = '100%';
+                qtyInput.addEventListener('change', () => { ci.qty = parseFloat(qtyInput.value) || 0; updateTotals(); });
+                tdQty.appendChild(qtyInput);
+
+                const tdPrice = document.createElement('td');
+                const priceInput = document.createElement('input'); priceInput.type = 'number'; priceInput.value = ci.price; priceInput.style.width = '100%';
+                priceInput.addEventListener('change', () => { ci.price = Number(priceInput.value) || 0; updateTotals(); });
+                tdPrice.appendChild(priceInput);
+
+                const tdTotal = document.createElement('td'); tdTotal.textContent = formatRp(ci.price * ci.qty);
+                const tdRemove = document.createElement('td');
+                const rm = document.createElement('button'); rm.className = 'btn ghost'; rm.textContent = 'x'; rm.addEventListener('click', () => { cart.splice(idx, 1); renderCart(); });
+                tdRemove.appendChild(rm);
+
+                tr.appendChild(tdName); tr.appendChild(tdQty); tr.appendChild(tdPrice); tr.appendChild(tdTotal); tr.appendChild(tdRemove);
+                cartBody.appendChild(tr);
+            });
+            updateTotals();
+        }
+
+        function computeSubtotal() {
+            let sum = 0;
+            for (const it of cart) {
+                const line = Number(it.price) * Number(it.qty || 0);
+                sum += line;
+            }
+            return sum;
+        }
+        function updateTotals() {
+            const sub = computeSubtotal();
+            document.getElementById('subtotal').textContent = formatRp(sub);
+            const taxPct = Number(document.getElementById('taxPct').value || 0);
+            const taxAmount = Math.round(sub * (taxPct / 100));
+            document.getElementById('taxAmount').textContent = formatRp(taxAmount);
+            const grand = sub + taxAmount;
+            document.getElementById('grandTotal').textContent = formatRp(grand);
+            // update line totals in table
+            Array.from(cartBody.querySelectorAll('tr')).forEach((tr, idx) => {
+                const tdTotal = tr.children[3];
+                const it = cart[idx];
+                tdTotal.textContent = formatRp(it.price * it.qty);
+            });
+        }
+
+        /* Build nota object (for draft or final) */
+        function buildNotaObject(date) {
+            const subtotal = computeSubtotal();
+            const taxPct = Number(document.getElementById('taxPct').value || 0);
+            const taxAmount = Math.round(subtotal * (taxPct / 100));
+            const grand = subtotal + taxAmount;
+            const nota = {
+                id: 'NOTA' + String(nextNotaNumber).padStart(4, '0'),
+                tanggal: date,
+                createdAt: new Date().toISOString(),
+                customer: document.getElementById('customerName').value || '',
+                meja: document.getElementById('tableNo').value || '',
+                pelayan: document.getElementById('pelayan').value || '',
+                payment: document.getElementById('paymentMethod').value || 'Cash',
+                taxPct,
+                taxAmount,
+                subtotal,
+                total: grand,
+                items: cart.map(it => ({ name: it.name, price: it.price, qty: it.qty, isKg: it.isKg, lineTotal: Math.round(it.price * it.qty) }))
+            };
+            return nota;
+        }
+
+        /* ========== DRAFTS ========== */
+        document.getElementById('saveDraftBtn').addEventListener('click', () => {
+            if (cart.length === 0) { alert('Keranjang kosong.'); return; }
+            const date = document.getElementById('notaDate').value || todayISO();
+            const draftsKey = 'draft_' + date;
+            const arr = JSON.parse(localStorage.getItem(draftsKey) || '[]');
+            const draftNo = arr.length + 1;
+            const nota = buildNotaObject(date);
+            nota.id = `DRAFT-${draftNo}`;
+            arr.push(nota);
+            localStorage.setItem(draftsKey, JSON.stringify(arr));
+            alert(`Draft disimpan: ${nota.id} (tanggal ${date})`);
+            renderDraftListForDate(date);
+        });
+
+        function renderDraftListForDate(date) {
+            const key = 'draft_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            draftListEl.innerHTML = '';
+            if (arr.length === 0) { draftListEl.innerHTML = '<div class="muted">Belum ada draft</div>'; return; }
+            arr.forEach((d, i) => {
+                const div = document.createElement('div'); div.style.display = 'flex'; div.style.justifyContent = 'space-between'; div.style.alignItems = 'center'; div.style.marginBottom = '6px';
+                div.innerHTML = `<div><strong>${d.id}</strong> - ${d.customer || '(tanpa nama)'} - ${formatRp(d.total)}</div>`;
+                const btns = document.createElement('div');
+                const load = document.createElement('button'); load.className = 'btn'; load.textContent = 'Muat'; load.addEventListener('click', () => { loadDraft(date, i); });
+                const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Hapus'; del.addEventListener('click', () => { deleteDraft(date, i); });
+                btns.appendChild(load); btns.appendChild(del);
+                div.appendChild(btns);
+                draftListEl.appendChild(div);
+            });
+        }
+
+        function loadDraft(date, index) {
+            const key = 'draft_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!arr[index]) { alert('Draft tidak ditemukan'); return; }
+            const d = arr[index];
+            cart = d.items.map((it, idx) => ({ id: 'draft-' + idx + '-' + Date.now(), name: it.name, price: it.price, berat: it.isKg, qty: it.qty, isKg: it.isKg }));
+            document.getElementById('customerName').value = d.customer || '';
+            document.getElementById('tableNo').value = d.meja || '';
+            document.getElementById('pelayan').value = d.pelayan || '';
+            document.getElementById('paymentMethod').value = d.payment || 'Cash';
+            document.getElementById('taxPct').value = d.taxPct || 0;
+            renderCart();
+            alert('Draft dimuat ke nota. Kamu bisa mengedit lalu Simpan Final.');
+        }
+
+        function deleteDraft(date, index) {
+            if (!confirm('Hapus draft ini?')) return;
+            const key = 'draft_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            arr.splice(index, 1);
+            localStorage.setItem(key, JSON.stringify(arr));
+            renderDraftListForDate(date);
+        }
+
+        /* auto-render drafts when date changes */
+        notaDateInput.addEventListener('change', () => renderDraftListForDate(notaDateInput.value));
+        renderSubcats();
+        renderMenuList();
+        renderDraftListForDate(notaDateInput.value);
+
+        /* ========== SAVE FINAL (simpan ke pemasukan) ========== */
+        document.getElementById('saveNotaBtn').addEventListener('click', () => {
+            if (cart.length === 0) { alert('Keranjang kosong.'); return; }
+            const date = document.getElementById('notaDate').value || todayISO();
+            const nota = buildNotaObject(date);
+            nota.id = 'NOTA' + String(nextNotaNumber).padStart(4, '0');
+            nextNotaNumber++;
+            localStorage.setItem('nextNota', nextNotaNumber);
+            const key = 'income_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            arr.push(nota);
+            localStorage.setItem(key, JSON.stringify(arr));
+            alert(`Nota ${nota.id} disimpan ke pemasukan tanggal ${date}.`);
+            cart = []; renderCart();
+        });
+
+        /* Download / Cetak Nota */
+        document.getElementById('downloadNotaBtn').addEventListener('click', () => {
+            if (cart.length === 0) { alert('Keranjang kosong.'); return; }
+            const date = document.getElementById('notaDate').value || todayISO();
+            const nota = buildNotaObject(date);
+            const w = window.open('', '_blank', 'width=800,height=800');
+            const html = renderPrintableNota(nota);
+            w.document.write(html);
+            w.document.close();
+            w.print();
+        });
+
+        function renderPrintableNota(nota) {
+            const itemsHtml = nota.items.map(it => `<tr><td>${it.name}</td><td style="text-align:right">${it.qty}${it.isKg ? ' kg' : ''}</td><td style="text-align:right">Rp ${Number(it.price).toLocaleString()}</td><td style="text-align:right">Rp ${Number(it.lineTotal).toLocaleString()}</td></tr>`).join('');
+            return `
+  <html><head><title>Nota ${nota.id}</title>
+    <style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #eee}</style>
+  </head><body>
+  <h2>Ulam Segara</h2>
+  <div>Nota: ${nota.id} &nbsp; | &nbsp; Tanggal: ${nota.tanggal}</div>
+  <div>Pelayan: ${nota.pelayan} &nbsp; | &nbsp; Meja: ${nota.meja}</div>
+  <hr/>
+  <table>
+  <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Harga</th><th style="text-align:right">Total</th></tr></thead>
+  <tbody>${itemsHtml}</tbody>
+  </table>
+  <hr/>
+  <div style="text-align:right">
+    <div>Subtotal: Rp ${Number(nota.subtotal).toLocaleString()}</div>
+    <div>Tax (${nota.taxPct}%): Rp ${Number(nota.taxAmount).toLocaleString()}</div>
+    <div style="font-weight:700">Total: Rp ${Number(nota.total).toLocaleString()}</div>
+  </div>
+  <div style="margin-top:24px">Terima kasih telah berbelanja!</div>
+  </body></html>`;
+        }
+
+        /* Clear nota */
+        document.getElementById('clearNotaBtn').addEventListener('click', () => { if (confirm('Clear nota?')) { cart = []; renderCart(); document.getElementById('customerName').value = ''; document.getElementById('tableNo').value = ''; document.getElementById('pelayan').value = ''; } });
+
+        /* ========== PEMASUKAN VIEW + DELETE + BULAN ========= */
+        document.getElementById('refreshIncome').addEventListener('click', showIncomeForSelectedDate);
+        document.getElementById('showIncomeMonthBtn').addEventListener('click', showIncomeForMonth);
+
+        function showIncomeForSelectedDate() {
+            const date = document.getElementById('incomeDate').value || todayISO();
+            const key = 'income_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            const incomeList = document.getElementById('incomeList');
+            incomeList.innerHTML = `<h4>Pemasukan untuk ${date}</h4>`;
+            if (arr.length === 0) incomeList.innerHTML += '<div class="muted card">Belum ada pemasukan untuk tanggal ini.</div>';
+            else {
+                const table = document.createElement('table');
+                table.innerHTML = '<thead><tr><th>Nota</th><th>Total</th><th>Nama</th><th>Meja</th><th>Pelayan</th><th>Aksi</th></tr></thead>';
+                const tbody = document.createElement('tbody');
+                let total = 0;
+                arr.forEach((x, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${x.id}</td><td>${formatRp(x.total)}</td><td>${x.customer}</td><td>${x.meja}</td><td>${x.pelayan}</td>`;
+                    const tdAksi = document.createElement('td');
+                    const delBtn = document.createElement('button'); delBtn.className = 'btn ghost'; delBtn.textContent = 'Hapus'; delBtn.addEventListener('click', () => { if (confirm('Hapus nota ini dari pemasukan?')) { deleteIncome(date, idx); } });
+                    tdAksi.appendChild(delBtn);
+                    tr.appendChild(tdAksi);
+                    tbody.appendChild(tr);
+                    total += Number(x.total);
+                });
+                table.appendChild(tbody);
+                incomeList.appendChild(table);
+                const tdiv = document.createElement('div'); tdiv.style.marginTop = '8px'; tdiv.innerHTML = `<strong>Total Pemasukan:</strong> ${formatRp(total)}`;
+                incomeList.appendChild(tdiv);
+            }
+        }
+
+        /* Delete income by date and index */
+        function deleteIncome(date, index) {
+            const key = 'income_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            arr.splice(index, 1);
+            localStorage.setItem(key, JSON.stringify(arr));
+            showIncomeForSelectedDate();
+        }
+
+        /* Show monthly incomes across dates (grouped) */
+        function showIncomeForMonth() {
+            const month = prompt('Masukkan bulan dalam format YYYY-MM (contoh: 2025-11):');
+            if (!month) return;
+            const [y, m] = month.split('-');
+            let total = 0;
+            const details = [];
+            for (const k in localStorage) {
+                if (k.startsWith('income_')) {
+                    const date = k.slice(7);
+                    if (date.startsWith(`${y}-${m}`)) {
+                        const arr = JSON.parse(localStorage.getItem(k) || '[]');
+                        arr.forEach(x => { total += Number(x.total || 0); details.push({ date, id: x.id, total: x.total }); });
+                    }
+                }
+            }
+            let msg = `Pemasukan Bulan ${month}\nTotal: ${formatRp(total)}\n\nRincian:\n`;
+            details.forEach(d => msg += `${d.date} - ${d.id} - ${formatRp(d.total)}\n`);
+            alert(msg);
+        }
+
+        /* ========== PENGELUARAN (add, month view, daily view, delete) ========== */
+        document.getElementById('saveExpenseBtn').addEventListener('click', () => {
+            const name = document.getElementById('expenseName').value.trim();
+            const nominal = Number(document.getElementById('expenseNominal').value || 0);
+            const date = document.getElementById('expenseDate').value || todayISO();
+            if (!name || nominal <= 0) { alert('Nama dan nominal harus diisi.'); return; }
+            const key = 'expense_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            arr.push({ name, nominal, date, createdAt: new Date().toISOString() });
+            localStorage.setItem(key, JSON.stringify(arr));
+            alert('Pengeluaran disimpan untuk tanggal ' + date);
+            document.getElementById('expenseName').value = ''; document.getElementById('expenseNominal').value = '';
+        });
+
+        document.getElementById('refreshExpense').addEventListener('click', showExpenseForMonth);
+        document.getElementById('showExpenseDayBtn').addEventListener('click', showExpenseForDay);
+
+        function showExpenseForMonth() {
+            const mm = document.getElementById('expenseMonth').value;
+            if (!mm) { alert('Pilih bulan'); return; }
+            const [y, m] = mm.split('-');
+            const expenseList = document.getElementById('expenseList'); expenseList.innerHTML = `<h4>Pengeluaran Bulan ${mm}</h4>`;
+            let total = 0; const table = document.createElement('table'); table.innerHTML = '<thead><tr><th>Tanggal</th><th>Nama</th><th>Nominal</th><th>Aksi</th></tr></thead>'; const tb = document.createElement('tbody');
+            for (const k in localStorage) {
+                if (!k.startsWith('expense_')) continue;
+                const date = k.slice(8);
+                if (date.startsWith(y + '-' + m)) {
+                    const arr = JSON.parse(localStorage.getItem(k) || '[]');
+                    arr.forEach((e, idx) => {
+                        const tr = document.createElement('tr');
+                        const tdAksi = document.createElement('td');
+                        const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Hapus'; del.addEventListener('click', () => { if (confirm('Hapus pengeluaran ini?')) deleteExpense(date, idx); });
+                        tdAksi.appendChild(del);
+                        tr.innerHTML = `<td>${date}</td><td>${e.name}</td><td>${formatRp(e.nominal)}</td>`; tr.appendChild(tdAksi);
+                        tb.appendChild(tr); total += Number(e.nominal);
+                    });
+                }
+            }
+            table.appendChild(tb); expenseList.appendChild(table);
+            expenseList.appendChild(Object.assign(document.createElement('div'), { innerHTML: `<strong>Total Pengeluaran Bulan ${mm}: ${formatRp(total)}</strong>`, style: 'margin-top:8px' }));
+        }
+
+        function showExpenseForDay() {
+            const date = document.getElementById('expenseDate').value || todayISO();
+            const key = 'expense_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            const expenseList = document.getElementById('expenseList');
+            expenseList.innerHTML = `<h4>Pengeluaran untuk ${date}</h4>`;
+            if (arr.length === 0) expenseList.innerHTML += '<div class="muted card">Belum ada pengeluaran untuk tanggal ini.</div>';
+            else {
+                const table = document.createElement('table'); table.innerHTML = '<thead><tr><th>Nama</th><th>Nominal</th><th>Aksi</th></tr></thead>'; const tbody = document.createElement('tbody');
+                let total = 0;
+                arr.forEach((e, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${e.name}</td><td>${formatRp(e.nominal)}</td>`;
+                    const tdAksi = document.createElement('td'); const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Hapus'; del.addEventListener('click', () => { if (confirm('Hapus pengeluaran ini?')) deleteExpense(date, idx); });
+                    tdAksi.appendChild(del); tr.appendChild(tdAksi);
+                    tbody.appendChild(tr); total += Number(e.nominal);
+                });
+                table.appendChild(tbody); expenseList.appendChild(table);
+                expenseList.appendChild(Object.assign(document.createElement('div'), { innerHTML: `<strong>Total Pengeluaran ${date}: ${formatRp(total)}</strong>`, style: 'margin-top:8px' }));
+            }
+        }
+
+        /* delete expense by date,index */
+        function deleteExpense(date, index) {
+            const key = 'expense_' + date;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            arr.splice(index, 1);
+            localStorage.setItem(key, JSON.stringify(arr));
+            showExpenseForMonth();
+            showExpenseForDay();
+        }
+
+        /* ========== REKAP (daily & monthly) with delete options ========= */
+        document.getElementById('showDaily').addEventListener('click', showDailyRekap);
+        function showDailyRekap() {
+            const date = document.getElementById('rekapDate').value || todayISO();
+            const income = JSON.parse(localStorage.getItem('income_' + date) || '[]');
+            const expenses = JSON.parse(localStorage.getItem('expense_' + date) || '[]');
+            let totalIncome = 0; income.forEach(i => totalIncome += Number(i.total || 0));
+            let totalExpense = 0; expenses.forEach(e => totalExpense += Number(e.nominal || 0));
+            const net = totalIncome - totalExpense;
+            const out = document.getElementById('rekapOutput');
+            const incTable = document.createElement('table'); incTable.innerHTML = '<thead><tr><th>Nota</th><th>Total</th><th>Aksi</th></tr></thead>'; const incTb = document.createElement('tbody');
+            income.forEach((i, idx) => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${i.id}</td><td>${formatRp(i.total)}</td>`; const td = document.createElement('td'); const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Hapus'; del.addEventListener('click', () => { if (confirm('Hapus nota dari pemasukan?')) deleteIncome(date, idx); }); td.appendChild(del); tr.appendChild(td); incTb.appendChild(tr); });
+            incTable.appendChild(incTb);
+            const expTable = document.createElement('table'); expTable.innerHTML = '<thead><tr><th>Nama</th><th>Nominal</th><th>Aksi</th></tr></thead>'; const expTb = document.createElement('tbody');
+            expenses.forEach((e, idx) => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${e.name}</td><td>${formatRp(e.nominal)}</td>`; const td = document.createElement('td'); const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Hapus'; del.addEventListener('click', () => { if (confirm('Hapus pengeluaran ini?')) deleteExpense(date, idx); }); td.appendChild(del); tr.appendChild(td); expTb.appendChild(tr); });
+            expTable.appendChild(expTb);
+            out.innerHTML = `<h4>Rekap ${date}</h4>`;
+            const card = document.createElement('div'); card.className = 'card';
+            card.appendChild(Object.assign(document.createElement('div'), { innerHTML: '<strong>Pemasukan</strong>' }));
+            card.appendChild(incTable);
+            card.appendChild(Object.assign(document.createElement('div'), { innerHTML: '<strong>Pengeluaran</strong>', style: 'margin-top:8px' }));
+            card.appendChild(expTable);
+            card.appendChild(Object.assign(document.createElement('div'), { innerHTML: `<div style="margin-top:8px"><strong>Total Pemasukan:</strong> ${formatRp(totalIncome)}</div><div><strong>Total Pengeluaran:</strong> ${formatRp(totalExpense)}</div><div style="margin-top:8px"><strong>Saldo Bersih Hari ini:</strong> ${formatRp(net)}</div>` }));
+            out.appendChild(card);
+        }
+
+        document.getElementById('showMonthly').addEventListener('click', showMonthlyRekap);
+        function showMonthlyRekap() {
+            const mm = document.getElementById('rekapMonth').value;
+            if (!mm) { alert('Pilih bulan (YYYY-MM)'); return; }
+            const [y, m] = mm.split('-');
+            let totalIncome = 0, totalExpense = 0;
+            const incDetails = [], expDetails = [];
+            for (const k in localStorage) {
+                if (k.startsWith('income_')) {
+                    const date = k.slice(7);
+                    if (date.startsWith(`${y}-${m}`)) {
+                        const arr = JSON.parse(localStorage.getItem(k) || '[]');
+                        arr.forEach((i, idx) => { totalIncome += Number(i.total || 0); incDetails.push({ date, id: i.id, total: i.total, dateKey: k, idx }); });
+                    }
+                }
+                if (k.startsWith('expense_')) {
+                    const date = k.slice(8);
+                    if (date.startsWith(`${y}-${m}`)) {
+                        const arr = JSON.parse(localStorage.getItem(k) || '[]');
+                        arr.forEach((e, idx) => { totalExpense += Number(e.nominal || 0); expDetails.push({ date, name: e.name, nominal: e.nominal, dateKey: k, idx }); });
+                    }
+                }
+            }
+            const out = document.getElementById('rekapOutput'); out.innerHTML = `<h4>Rekap Bulan ${mm}</h4>`;
+            const card = document.createElement('div'); card.className = 'card';
+            const incTable = document.createElement('table'); incTable.innerHTML = '<thead><tr><th>Tanggal</th><th>Nota</th><th>Total</th><th>Aksi</th></tr></thead>'; const incTb = document.createElement('tbody');
+            incDetails.forEach(d => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${d.date}</td><td>${d.id}</td><td>${formatRp(d.total)}</td>`; const td = document.createElement('td'); const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Hapus'; del.addEventListener('click', () => { if (confirm('Hapus nota ini dari pemasukan?')) deleteIncome(d.date, d.idx); }); td.appendChild(del); tr.appendChild(td); incTb.appendChild(tr); });
+            incTable.appendChild(incTb);
+            const expTable = document.createElement('table'); expTable.innerHTML = '<thead><tr><th>Tanggal</th><th>Nama</th><th>Nominal</th><th>Aksi</th></tr></thead>'; const expTb = document.createElement('tbody');
+            expDetails.forEach(d => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${d.date}</td><td>${d.name}</td><td>${formatRp(d.nominal)}</td>`; const td = document.createElement('td'); const del = document.createElement('button'); del.className = 'btn ghost'; del.textContent = 'Hapus'; del.addEventListener('click', () => { if (confirm('Hapus pengeluaran ini?')) deleteExpense(d.date, d.idx); }); td.appendChild(del); tr.appendChild(td); expTb.appendChild(tr); });
+            expTable.appendChild(expTb);
+            card.appendChild(Object.assign(document.createElement('div'), { innerHTML: `<strong>Total Pemasukan:</strong> ${formatRp(totalIncome)}<br/><strong>Total Pengeluaran:</strong> ${formatRp(totalExpense)}<br/><strong>Saldo Bersih Bulan:</strong> ${formatRp(totalIncome - totalExpense)}`, style: 'margin-bottom:12px' }));
+            card.appendChild(Object.assign(document.createElement('div'), { innerHTML: '<strong>Pemasukan (Detail)</strong>' }));
+            card.appendChild(incTable);
+            card.appendChild(Object.assign(document.createElement('div'), { innerHTML: '<strong>Pengeluaran (Detail)</strong>', style: 'margin-top:8px' }));
+            card.appendChild(expTable);
+            out.appendChild(card);
+        }
+
+        /* ========== NAVIGATION TABS ========= */
+        const tabKasir = document.getElementById('tabKasir');
+        const tabPemasukan = document.getElementById('tabPemasukan');
+        const tabPengeluaran = document.getElementById('tabPengeluaran');
+        const tabRekap = document.getElementById('tabRekap');
+
+        function hideAllViews() { document.getElementById('kasirView').style.display = 'none'; document.getElementById('pemasukanView').style.display = 'none'; document.getElementById('pengeluaranView').style.display = 'none'; document.getElementById('rekapView').style.display = 'none'; Array.from(document.querySelectorAll('.tab-btn')).forEach(b => b.classList.remove('active')); }
+        tabKasir.addEventListener('click', () => { hideAllViews(); document.getElementById('kasirView').style.display = ''; tabKasir.classList.add('active'); renderDraftListForDate(notaDateInput.value); });
+        tabPemasukan.addEventListener('click', () => { hideAllViews(); document.getElementById('pemasukanView').style.display = ''; tabPemasukan.classList.add('active'); showIncomeForSelectedDate(); });
+        tabPengeluaran.addEventListener('click', () => { hideAllViews(); document.getElementById('pengeluaranView').style.display = ''; tabPengeluaran.classList.add('active'); });
+        tabRekap.addEventListener('click', () => { hideAllViews(); document.getElementById('rekapView').style.display = ''; tabRekap.classList.add('active'); });
+
+        hideAllViews(); document.getElementById('kasirView').style.display = ''; tabKasir.classList.add('active');
+        renderMenuList();
+
+        /* helper: iterate localStorage keys safely */
+        function iterateLocalStorageKeys(fn) {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                fn(k);
+            }
+        }
+    </script>
+</body>
+
+</html>
